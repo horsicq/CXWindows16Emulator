@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MIT */
+/* A 2x2 monochrome core DIB with two RGBTRIPLEs and padded scan lines. */
+100 2
+BEGIN
+    12L, 2, 2, 1, 1, 0, 0xff00, 0xffff, 0x80L, 0x40L
+END
+
+/* A 2x2 4-bit info DIB with a four-color RGBQUAD table. */
+NAMED_BITMAP 2
+BEGIN
+    40L, 2L, 2L, 1, 4, 0L, 8L, 0L, 0L, 4L, 0L,
+    0L, 0x000000ffL, 0x0000ff00L, 0x00ff0000L, 0x01L, 0x23L
+END
+
+101 2
+BEGIN
+    40L
+END

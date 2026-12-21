@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: MIT */
+#define LBS_NOTIFY 0x0001
+#define LBS_MULTIPLESEL 0x0008
+
+100 DIALOG 8, 8, 180, 108
+STYLE 0x80c800c0
+CAPTION "Win16 destination fixture"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT "Select the guest destination.", -1, 8, 8, 164, 10
+    EDITTEXT 100, 8, 24, 164, 12
+    DEFPUSHBUTTON "Continue", 10, 64, 42, 52, 14
+    LISTBOX 110, 8, 62, 70, 28, LBS_NOTIFY
+    LISTBOX 111, 90, 62, 70, 28, LBS_NOTIFY | LBS_MULTIPLESEL
+    LTEXT "Selection pending", 112, 8, 92, 164, 10
+END

@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.21)
+project(CXWindows16Emulator VERSION 0.1.0 LANGUAGES C)
+
+include(CTest)
+set(CX_EMULATOR_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../CXEmulator" CACHE PATH "Directory containing the shared CXEmulator front end")
+include("${CX_EMULATOR_DIR}/cmake/NativeFrontend.cmake")
+cx_native_frontends(CXWindows16Emulator win16 win16 x86)
+target_sources(CXWindows16Emulator_guest PRIVATE src/win16_display.c)
+target_include_directories(CXWindows16Emulator_guest PRIVATE src)
+
+include(GNUInstallDirs)
+install(FILES
+    "${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/NE/installer_ARC_v2.ds"
+    "${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/NE/installer_InstallShield_3_SFX.ds"
+    "${CX_RETRO_LIBRARIES}/xxdebugscript/debugscripts/NE/installer_RED_WWF_In_Your_House.ds"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/xxdebugscript/debugscripts/NE")
+
+set(CXWindows16Emulator_FIXTURE_DIR "" CACHE PATH "Directory containing the optional linked Win16 fixtures")
+if(BUILD_TESTING AND CXWindows16Emulator_FIXTURE_DIR)
+    if(TARGET CXWindows16Emulator)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME CXWindows16Emulator.GuestFixtures COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_fixtures.py" "$<TARGET_FILE:CXWindows16Emulator>"
+            "${CXWindows16Emulator_FIXTURE_DIR}")
+    endif()
+    add_executable(CXWindows16EmulatorDisplayTests tests/test_display.c)
+    target_compile_features(CXWindows16EmulatorDisplayTests PRIVATE c_std_11)
+    target_link_libraries(CXWindows16EmulatorDisplayTests PRIVATE CXWindows16Emulator_guest)
+    add_test(NAME CXWindows16Emulator.Display COMMAND CXWindows16EmulatorDisplayTests
+        "${CXWindows16Emulator_FIXTURE_DIR}/messagebox_choice.exe"
+        "${CXWindows16Emulator_FIXTURE_DIR}/resource_fixture.exe")
+endif()
