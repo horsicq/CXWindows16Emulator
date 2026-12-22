@@ -2,16 +2,20 @@ cmake_minimum_required(VERSION 3.21)
 project(CXWindows16Emulator VERSION 0.1.0 LANGUAGES C)
 
 include(CTest)
-set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/dep/CXEmulator")
+set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/dep/xxemul")
 if(NOT EXISTS "${_cx_frontend_dir}/cmake/NativeFrontend.cmake")
-    set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/../CXEmulator")
+    set(_cx_frontend_dir "${CMAKE_CURRENT_SOURCE_DIR}/../_mylibs/xxemul")
 endif()
 set(CX_EMULATOR_DIR "${_cx_frontend_dir}" CACHE PATH "Directory containing the shared CXEmulator front end")
 unset(_cx_frontend_dir)
 include("${CX_EMULATOR_DIR}/cmake/NativeFrontend.cmake")
 cx_native_frontends(CXWindows16Emulator win16 win16 x86)
-target_sources(CXWindows16Emulator_guest PRIVATE src/win16_display.c)
-target_include_directories(CXWindows16Emulator_guest PRIVATE src)
+# win16_display.{c,h} now live in xxemul (src/sharedemulator/backends) so the
+# universal CXEmulator and this thin target build from xxemul alone.
+target_sources(CXWindows16Emulator_guest PRIVATE
+    "${CX_EMULATOR_DIR}/src/sharedemulator/backends/win16_display.c")
+target_include_directories(CXWindows16Emulator_guest PUBLIC
+    "${CX_EMULATOR_DIR}/src/sharedemulator/backends")
 
 include(GNUInstallDirs)
 install(FILES
