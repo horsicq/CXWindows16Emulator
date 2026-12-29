@@ -237,6 +237,15 @@ def main():
             print(result.stdout.decode("utf-8", errors="replace"))
             failed = True
 
+        work = Path(temporary) / "paint"
+        result = run_guest(emulator, fixtures, work, "paint_fixture")
+        passed = result.returncode == 0 and check_payload(work, b"paint checks finished, failures 0\r\n", "paint.txt")
+        print(f"{'PASS' if passed else 'FAIL'} Window painting exit={result.returncode}")
+        if not passed:
+            for entry in work.glob("[Pp][Aa][Ii][Nn][Tt].[Tt][Xx][Tt]"):
+                print(entry.read_text(errors="replace"))
+            failed = True
+
         work = Path(temporary) / "resource-dialog-enter"
         result = run_guest(emulator, fixtures, work, "resource_fixture", b"\r")
         # Without the scripted edit the guest receives Continue and rejects the empty destination.

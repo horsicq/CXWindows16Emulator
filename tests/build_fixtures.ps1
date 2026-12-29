@@ -71,7 +71,7 @@ try {
     Build-AssemblyFixture -Name 'drive_mount_fixture' -Assembly (Join-Path $PSScriptRoot 'drive_mount_fixture.asm') -Imports @('import WinGetDriveType KERNEL.136')
 
     $env:INCLUDE = "$watcom/h;$watcom/h/win"
-    foreach ($name in @('watcom_fixture', 'winexec_child', 'resource_fixture', 'module_alias_fixture', 'bitmap_fixture')) {
+    foreach ($name in @('watcom_fixture', 'winexec_child', 'resource_fixture', 'module_alias_fixture', 'bitmap_fixture', 'paint_fixture')) {
         & $compiler -q -bt=windows -ms -l=windows (Join-Path $PSScriptRoot "$name.c")
         if ($LASTEXITCODE -ne 0) { throw "WCL failed for $name" }
     }
