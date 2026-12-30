@@ -41,6 +41,11 @@ if(BUILD_TESTING AND CXWindows16Emulator_FIXTURE_DIR)
 endif()
 
 if(BUILD_TESTING)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND AND TARGET CXWindows16Emulator)
+        add_test(NAME CXWindows16Emulator.X87Fixups COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_x87.py" "$<TARGET_FILE:CXWindows16Emulator>")
+    endif()
     find_program(WCL_EXECUTABLE wcl)
     if(WCL_EXECUTABLE)
         add_executable(CXWindows16EmulatorMenuTests tests/test_menus.c)
@@ -52,6 +57,9 @@ if(BUILD_TESTING)
         add_test(NAME CXWindows16Emulator.GDI COMMAND "${CMAKE_COMMAND}"
             "-DWCL=${WCL_EXECUTABLE}" "-DEMU=$<TARGET_FILE:CXWindows16Emulator>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_gdi.cmake")
+        add_test(NAME CXWindows16Emulator.FloatModels COMMAND "${CMAKE_COMMAND}"
+            "-DWCL=${WCL_EXECUTABLE}" "-DEMU=$<TARGET_FILE:CXWindows16Emulator>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_float.cmake")
         add_test(NAME CXWindows16Emulator.User COMMAND "${CMAKE_COMMAND}"
             "-DWCL=${WCL_EXECUTABLE}" "-DEMU=$<TARGET_FILE:CXWindows16Emulator>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_user.cmake")
