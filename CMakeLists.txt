@@ -39,3 +39,21 @@ if(BUILD_TESTING AND CXWindows16Emulator_FIXTURE_DIR)
         "${CXWindows16Emulator_FIXTURE_DIR}/messagebox_choice.exe"
         "${CXWindows16Emulator_FIXTURE_DIR}/resource_fixture.exe")
 endif()
+
+if(BUILD_TESTING)
+    find_program(WCL_EXECUTABLE wcl)
+    if(WCL_EXECUTABLE)
+        add_executable(CXWindows16EmulatorMenuTests tests/test_menus.c)
+        target_compile_features(CXWindows16EmulatorMenuTests PRIVATE c_std_11)
+        target_link_libraries(CXWindows16EmulatorMenuTests PRIVATE CXWindows16Emulator_guest)
+        add_test(NAME CXWindows16Emulator.Menus COMMAND "${CMAKE_COMMAND}"
+            "-DWCL=${WCL_EXECUTABLE}" "-DTEST=$<TARGET_FILE:CXWindows16EmulatorMenuTests>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_menus.cmake")
+        add_test(NAME CXWindows16Emulator.GDI COMMAND "${CMAKE_COMMAND}"
+            "-DWCL=${WCL_EXECUTABLE}" "-DEMU=$<TARGET_FILE:CXWindows16Emulator>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_gdi.cmake")
+        add_test(NAME CXWindows16Emulator.User COMMAND "${CMAKE_COMMAND}"
+            "-DWCL=${WCL_EXECUTABLE}" "-DEMU=$<TARGET_FILE:CXWindows16Emulator>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_user.cmake")
+    endif()
+endif()
