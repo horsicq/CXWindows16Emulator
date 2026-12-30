@@ -1,0 +1,16 @@
+string(RANDOM LENGTH 12 suffix)
+set(work "${CMAKE_CURRENT_BINARY_DIR}/user-${suffix}")
+file(MAKE_DIRECTORY "${work}")
+foreach(stem IN ITEMS user_services user_draw)
+    execute_process(COMMAND "${WCL}" -q -ms -bw -bt=windows -l=windows "${CMAKE_CURRENT_LIST_DIR}/${stem}.c"
+        WORKING_DIRECTORY "${work}" RESULT_VARIABLE compiled TIMEOUT 60)
+    if(NOT compiled EQUAL 0)
+        message(FATAL_ERROR "Could not build ${stem}.c with Open Watcom")
+    endif()
+    execute_process(COMMAND "${EMU}" --max-steps 2000000 "${stem}.exe" WORKING_DIRECTORY "${work}"
+        RESULT_VARIABLE ran TIMEOUT 30)
+    if(NOT ran EQUAL 0)
+        message(FATAL_ERROR "Win16 ${stem} failed with status ${ran}")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${work}")
